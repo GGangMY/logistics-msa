@@ -36,6 +36,7 @@ import static com.yuksabal.common.exception.CommonErrorCode.FORBIDDEN;
 import static com.yuksabal.common.exception.CommonErrorCode.RESOURCE_NOT_FOUND;
 import static com.yuksabal.common.exception.CommonErrorCode.VALIDATION_ERROR;
 import static com.yuksabal.company.global.exception.CompanyErrorCode.COMPANY_ACCESS_DENIED;
+import static com.yuksabal.company.global.exception.CompanyErrorCode.CONCURRENT_UPDATE;
 import static com.yuksabal.company.global.exception.CompanyErrorCode.HAS_ACTIVE_WORK;
 
 // 생성만 업체 하위 경로(/companies/{companyId}/products), 이후는 상품 ID 경로(/products/{productId})
@@ -88,7 +89,7 @@ public class ProductController {
 
     // 수정: 200 + ApiResponse.success(data, message). 보낸 필드만 수정, MASTER 또는 소속 업체 관리자
     @Operation(summary = "상품 수정")
-    @ApiErrorCodes(common = {VALIDATION_ERROR, FORBIDDEN, RESOURCE_NOT_FOUND}, value = {COMPANY_ACCESS_DENIED})
+    @ApiErrorCodes(common = {VALIDATION_ERROR, FORBIDDEN, RESOURCE_NOT_FOUND}, value = {COMPANY_ACCESS_DENIED, CONCURRENT_UPDATE})
     @PatchMapping("/products/{productId}")
     public ResponseEntity<ApiResponse<ProductResponse>> updateProduct(
             @PathVariable UUID productId,

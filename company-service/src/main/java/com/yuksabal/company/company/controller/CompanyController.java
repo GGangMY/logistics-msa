@@ -37,6 +37,7 @@ import static com.yuksabal.common.exception.CommonErrorCode.FORBIDDEN;
 import static com.yuksabal.common.exception.CommonErrorCode.RESOURCE_NOT_FOUND;
 import static com.yuksabal.common.exception.CommonErrorCode.VALIDATION_ERROR;
 import static com.yuksabal.company.global.exception.CompanyErrorCode.COMPANY_ACCESS_DENIED;
+import static com.yuksabal.company.global.exception.CompanyErrorCode.CONCURRENT_UPDATE;
 import static com.yuksabal.company.global.exception.CompanyErrorCode.HAS_ACTIVE_WORK;
 
 @Tag(name = "Company", description = "업체 API")
@@ -91,7 +92,7 @@ public class CompanyController {
             description = "보낸 필드만 수정한다. 관리 허브·관리자 변경은 MASTER만 가능. "
                     + "관리 허브는 업체 상품의 허브 재고나 공급·요청 업체로 걸린 진행 중 주문이 남아 있으면 바꿀 수 없다(409), 확인하지 못하면 502")
     @ApiErrorCodes(common = {VALIDATION_ERROR, FORBIDDEN, RESOURCE_NOT_FOUND, DUPLICATE_RESOURCE, BUSINESS_RULE_VIOLATION, DEPENDENCY_FAILURE},
-            value = {COMPANY_ACCESS_DENIED, HAS_ACTIVE_WORK})
+            value = {COMPANY_ACCESS_DENIED, HAS_ACTIVE_WORK, CONCURRENT_UPDATE})
     @PatchMapping("/{companyId}")
     public ResponseEntity<ApiResponse<CompanyResponse>> updateCompany(
             @PathVariable UUID companyId,

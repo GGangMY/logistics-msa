@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -51,6 +52,11 @@ public class Product extends BaseEntity {
     @ColumnDefault("true")
     @Column(nullable = false)
     private boolean isActive = true;
+
+    // 낙관적 락. 정보 수정이 업체 비활성화 전에 읽은 is_active로 연쇄 비활성화를 되돌리지 못하게 한다 (늦게 커밋하는 쪽이 409)
+    // 기존 행은 null이라 schema.sql에서 0으로 채운다
+    @Version
+    private Long version;
 
     @Builder
     public Product(Company company, String productName, String description, Long unitPrice) {

@@ -15,6 +15,7 @@ import com.yuksabal.company.support.PostgresConcurrencyTestSupport;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.OptimisticLockingFailureException;
 
 import java.sql.Connection;
 import java.util.concurrent.ExecutionException;
@@ -101,10 +102,11 @@ class CompanyStatusConcurrencyTest extends PostgresConcurrencyTestSupport {
                 product.getId(), new ProductUpdateRequest("바뀐 이름", null, null), MASTER_ID, UserRole.MASTER));
         awaitLockWaitersOrDone(2, update);
         release(lockHolder);
-        failureOf(update);
-        failureOf(deactivate);
 
-        // 이렇게 돼야 한다: 업체 비활성화가 끈 상품은 비활성으로 남는다 (수정 요청 자체의 성공·실패는 고치는 방식에 따라 다르다)
+        // 이렇게 돼야 한다: 비활성화가 먼저 커밋하고, 그 전에 읽은 상품으로 수정한 요청은 @Version 충돌(409)로 끝난다
+        // 업체 비활성화가 끈 상품은 비활성으로 남는다
+        assertThat(failureOf(deactivate)).isNull();
+        assertThat(failureOf(update)).isInstanceOf(OptimisticLockingFailureException.class);
         assertThat(isCompanyActive(company.getId())).isFalse();
         assertThat(isProductActive(product.getId())).as("상품 is_active").isFalse();
         assertThat(activeProductsInInactiveCompanies()).isZero();
@@ -126,10 +128,11 @@ class CompanyStatusConcurrencyTest extends PostgresConcurrencyTestSupport {
                 MASTER_ID, UserRole.MASTER));
         awaitLockWaitersOrDone(2, update);
         release(lockHolder);
-        failureOf(update);
 
-        // 이렇게 돼야 한다: 비활성화가 성공했으면 업체는 비활성으로 남는다
+        // 이렇게 돼야 한다: 비활성화가 먼저 커밋하고, 그 전에 읽은 업체로 수정한 요청은 @Version 충돌(409)로 끝난다
+        // 업체는 비활성으로 남는다
         assertThat(failureOf(deactivate)).isNull();
+        assertThat(failureOf(update)).isInstanceOf(OptimisticLockingFailureException.class);
         assertThat(isCompanyActive(company.getId())).as("업체 is_active").isFalse();
     }
 

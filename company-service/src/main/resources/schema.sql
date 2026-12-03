@@ -12,3 +12,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS uk_companies_business_number
 CREATE UNIQUE INDEX IF NOT EXISTS uk_companies_owner_id
     ON company_service.p_companies (owner_id)
     WHERE deleted_at IS NULL;
+
+-- @Version 추가 전 행은 version이 null → 0으로 채운다 (null이면 낙관적 락이 동작하지 않음)
+-- defer-datasource-initialization이라 Hibernate가 컬럼을 추가한 뒤 실행된다. 재시작해도 결과가 같다.
+UPDATE company_service.p_companies SET version = 0 WHERE version IS NULL;
+UPDATE company_service.p_products SET version = 0 WHERE version IS NULL;
